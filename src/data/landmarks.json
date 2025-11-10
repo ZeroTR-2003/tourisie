@@ -7,8 +7,7 @@
     "tour360Url": "https://www.360cities.net/embed_iframe/windhoek-christuskirche?view=360&autoload=true",
     "coords": { "lat": -22.5700, "lng": 17.0836 },
     "gallery": [
-      "/images/christus-01.svg",
-      "/images/christus-02.svg"
+      "/places-images/church.jpg"
     ],
     "facts": { "year": 1910, "type": "Church" },
     "annotations": [
@@ -24,8 +23,7 @@
     "tour360Url": "https://www.360cities.net/embed_iframe/heroes-acre-windhoek?view=360&autoload=true",
     "coords": { "lat": -22.6692, "lng": 17.0797 },
     "gallery": [
-      "/images/heroes-01.svg",
-      "/images/heroes-02.svg"
+      "/places-images/heroes.jpg"
     ],
     "facts": { "year": 2002, "type": "Monument" },
     "annotations": [
@@ -33,15 +31,14 @@
     ]
   },
   {
-    "slug": "windhoek-city-museum",
-    "title": "Windhoek City Museum",
-    "shortDescription": "Local history museum showcasing Windhoek’s heritage.",
+    "slug": "independence-memorial-museum",
+    "title": "Independence Memorial Museum",
+    "shortDescription": "National museum commemorating Namibia's independence.",
     "glbExterior": "/models/windhoek-city-museum-exterior.glb",
     "tour360Url": "https://tour.panoee.net/iframe/68e2979e57effdfd21a09ccc",
     "coords": { "lat": -22.5685, "lng": 17.0860 },
     "gallery": [
-      "/images/museum-01.svg",
-      "/images/museum-02.svg"
+      "/places-images/mesium.jpeg"
     ],
     "facts": { "year": 1962, "type": "Museum" },
     "annotations": [

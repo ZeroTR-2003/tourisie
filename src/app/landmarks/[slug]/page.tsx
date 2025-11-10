@@ -4,6 +4,7 @@ import TourEmbed from "@/components/TourEmbed";
 import MapPin from "@/components/MapPin";
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
 
 export const dynamicParams = false;
 
@@ -59,12 +60,13 @@ export default async function LandmarkPage({ params }: { params: Promise<{ slug:
         </div>
         <div className="container relative h-full flex flex-col justify-end pb-12">
           <div className="inline-flex items-center gap-2 text-white/80 text-sm mb-3">
-            <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-              <path fillRule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd"/>
-            </svg>
-            <span>Windhoek, Namibia</span>
+            <Link href="/" className="hover:text-white/95 cursor-pointer">Home</Link>
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" /></svg>
+            <Link href="/landmarks" className="hover:text-white/95 cursor-pointer">Landmarks</Link>
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" /></svg>
+            <span className="text-white">{landmark.title}</span>
           </div>
-          <h1 className="text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight text-white mb-4">
+          <h1 className="font-display text-5xl sm:text-6xl lg:text-7xl text-white mb-4">
             {landmark.title}
           </h1>
           <p className="text-lg text-white/90 max-w-2xl">
@@ -84,28 +86,53 @@ export default async function LandmarkPage({ params }: { params: Promise<{ slug:
               Explore the exterior architecture in stunning 3D. Rotate, zoom, and discover every detail.
             </p>
           </div>
-          <GLBViewer src={landmark.glbExterior} />
+          <GLBViewer 
+            src={landmark.glbExterior}
+            title={landmark.title}
+            annotations={landmark.annotations}
+            autorotate={false}
+            cameraPresets={
+              landmark.slug === "christuskirche" 
+                ? { front: [0.45, 0.27, 0.45], side: [-0.4, 0.27, 0.45], top: [0.0, 1.0, 0.0] }
+                : landmark.slug === "independence-memorial-museum"
+                ? { front: [0.45, 0.27, 0.45], side: [-0.4, 0.27, 0.45], top: [0.0, 1.0, 0.0] }
+                : undefined // Heroes' Acre uses default settings
+            }
+          />
+
+          {/* 360 Tour - only for Independence Memorial Museum */}
+          {landmark.slug === "independence-memorial-museum" && landmark.tour360Url && (
+            <section className="space-y-6">
+              <div className="text-center space-y-3">
+                <h2 className="text-3xl sm:text-4xl font-bold tracking-tight">
+                  360° <span className="text-accent">Virtual Tour</span>
+                </h2>
+                <p className="text-muted-700 dark:text-slate-400 max-w-2xl mx-auto">
+                  Step inside and explore the interior with our immersive panoramic tour.
+                </p>
+              </div>
+              <div className="rounded-2xl p-6 sm:p-8 bg-white dark:bg-slate-900 ring-2 ring-black/5 dark:ring-white/10 shadow-xl space-y-4">
+                <TourEmbed
+                  url={landmark.tour360Url}
+                  title={`${landmark.title} interior 360 tour`}
+                  description={`360-degree interior tour of ${landmark.title}.`}
+                  injectDeviceMotion={true}
+                />
+                <div className="grid sm:grid-cols-3 gap-3 text-sm text-muted-700">
+                  <div className="p-3 rounded-lg bg-sand-100">🖱️ Click-drag to look around</div>
+                  <div className="p-3 rounded-lg bg-sand-100">➕ Click hotspots to navigate</div>
+                  <div className="p-3 rounded-lg bg-sand-100">📱 Move device to pan (if enabled)</div>
+                </div>
+              </div>
+            </section>
+          )}
+          <div className="grid sm:grid-cols-3 gap-4 text-sm text-muted-700 pt-4">
+            <div className="p-4 rounded-lg bg-sand-100">🖱️ Drag to rotate</div>
+            <div className="p-4 rounded-lg bg-sand-100">🔍 Scroll or pinch to zoom</div>
+            <div className="p-4 rounded-lg bg-sand-100">🎯 Use preset buttons (Front/Side/Top)</div>
+          </div>
         </section>
 
-        {/* 360 Tour Section */}
-        <section className="space-y-6">
-          <div className="text-center space-y-3">
-            <h2 className="text-3xl sm:text-4xl font-bold tracking-tight">
-              360° <span className="text-accent">Virtual Tour</span>
-            </h2>
-            <p className="text-muted-700 dark:text-slate-400 max-w-2xl mx-auto">
-              Step inside and explore the interior with our immersive panoramic tour.
-            </p>
-          </div>
-          <div className="rounded-2xl p-6 sm:p-8 bg-white dark:bg-slate-900 ring-2 ring-black/5 dark:ring-white/10 shadow-xl">
-            <TourEmbed
-              url={landmark.tour360Url}
-              title={`${landmark.title} interior 360 tour`}
-              description={`360-degree interior tour of ${landmark.title}.`}
-              injectDeviceMotion={landmark.slug === "windhoek-city-museum"}
-            />
-          </div>
-        </section>
 
         {/* Info Grid */}
         <section className="grid lg:grid-cols-3 gap-8">

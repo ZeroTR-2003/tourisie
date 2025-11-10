@@ -40,7 +40,7 @@ export default function Header() {
     <header className="sticky top-0 z-50 backdrop-blur-md bg-white/80 dark:bg-slate-950/80 border-b border-black/5 dark:border-white/10 transition-colors duration-300">
       <div className="mx-auto max-w-7xl px-6 py-4 flex items-center justify-between">
         <Link href="/" className="font-bold tracking-tight text-2xl sm:text-3xl bg-gradient-to-r from-brand-900 to-accent bg-clip-text text-transparent dark:from-white dark:to-accent hover:opacity-80 transition-opacity">
-          Ascend Windhoek
+          TouSite
         </Link>
         <nav className="flex items-center gap-2">
           {links.map((l) => (

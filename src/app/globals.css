@@ -1,18 +1,21 @@
 @import "tailwindcss";
 
 :root {
-  /* Warm, wheat/orange palette */
-  --brand-900: #2a343d; /* Namib night (deep slate, not blue) */
-  --brand-700: #5b4a3a; /* warm brown for subtle accents */
-  --accent: #ffae62; /* wheat-orange for primary actions */
+  /* Tourism-inspired warm earth tones - Namibian desert palette */
+  --brand-900: #1a1512; /* Deep earth brown */
+  --brand-700: #5b4a3a; /* Warm sand brown */
+  --brand-500: #8b6f47; /* Desert sand */
+  --accent: #d97706; /* Namibian sunset orange */
+  --accent-light: #f59e0b; /* Golden hour */
   --muted: #6b7280;
-  --sand-50: #fff7e9; /* light wheat */
-  --sand-100: #fbeedb;
-  --sand-200: #f2e1c4;
-  --bg: #0f172a;
+  --sand-50: #fef9f3; /* Light cream */
+  --sand-100: #fdf4e8; /* Soft sand */
+  --sand-200: #f8e6cc; /* Desert sand */
+  --sky: #7dd3fc; /* African sky blue */
+  --nature: #16a34a; /* Nature green */
 
   --background: var(--sand-50);
-  --foreground: #262626;
+  --foreground: var(--brand-900);
 }
 
 @theme inline {
@@ -20,35 +23,56 @@
   --color-foreground: var(--foreground);
   --color-brand-900: var(--brand-900);
   --color-brand-700: var(--brand-700);
+  --color-brand-500: var(--brand-500);
   --color-accent: var(--accent);
+  --color-accent-light: var(--accent-light);
   --color-muted-700: var(--muted);
   --color-sand-50: var(--sand-50);
   --color-sand-100: var(--sand-100);
   --color-sand-200: var(--sand-200);
-  --font-sans: var(--font-work-sans);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-sky: var(--sky);
+  --color-nature: var(--nature);
+  --font-sans: "Sora", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
 }
 
 html {
-  transition: background-color 0.3s ease, color 0.3s ease;
+  scroll-behavior: smooth;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  transition: background-color 0.3s ease, color 0.3s ease;
+  font-family: "Sora", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+}
+
+/* Typography helpers for Google Fonts */
+.font-display, h1, h2, .heading {
+  font-family: "Bebas Neue", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  letter-spacing: -0.02em;
+}
+.font-accent {
+  font-family: "Poiret One", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
 }
 
 /* Utility helpers */
-.btn-primary { @apply inline-flex items-center gap-2 px-4 py-2 rounded-full bg-accent text-white hover:brightness-110 transition; }
-.section { @apply py-10 sm:py-14; }
-.container { @apply mx-auto max-w-6xl px-4; }
+.btn-primary { @apply inline-flex items-center gap-2 px-6 py-3 rounded-full bg-accent text-white hover:bg-accent-light transition-all duration-300 font-semibold shadow-lg hover:shadow-xl cursor-pointer; }
+.btn-secondary { @apply inline-flex items-center gap-2 px-6 py-3 rounded-full border-2 border-brand-900 text-brand-900 hover:bg-brand-900 hover:text-white transition-all duration-300 font-semibold cursor-pointer; }
+.section { @apply py-16 sm:py-24; }
+.container { @apply mx-auto max-w-7xl px-4 sm:px-6 lg:px-8; }
 
 /* Elevation polish */
-.card { @apply rounded-xl bg-white dark:bg-slate-900 ring-1 ring-black/5 dark:ring-white/10 shadow-sm; }
+.card { @apply rounded-xl bg-white ring-1 ring-black/5 shadow-lg hover:shadow-xl transition-shadow duration-300; }
+
+/* Route/page loader (shadowRolling) */
+.loader { width: 10px; height: 10px; border-radius: 50%; display: block; margin: 15px auto; position: relative; left: -100px; box-sizing: border-box; color: var(--accent); animation: shadowRolling 2s linear infinite; }
+@keyframes shadowRolling {
+  0% { box-shadow: 0px 0 rgba(0,0,0,0), 0px 0 rgba(0,0,0,0), 0px 0 rgba(0,0,0,0), 0px 0 rgba(0,0,0,0); }
+  12% { box-shadow: 100px 0 currentColor, 0px 0 rgba(0,0,0,0), 0px 0 rgba(0,0,0,0), 0px 0 rgba(0,0,0,0); }
+  25% { box-shadow: 110px 0 currentColor, 100px 0 currentColor, 0px 0 rgba(0,0,0,0), 0px 0 rgba(0,0,0,0); }
+  36% { box-shadow: 120px 0 currentColor, 110px 0 currentColor, 100px 0 currentColor, 0px 0 rgba(0,0,0,0); }
+  50% { box-shadow: 130px 0 currentColor, 120px 0 currentColor, 110px 0 currentColor, 100px 0 currentColor; }
+  62% { box-shadow: 200px 0 rgba(0,0,0,0), 130px 0 currentColor, 120px 0 currentColor, 110px 0 currentColor; }
+  75% { box-shadow: 200px 0 rgba(0,0,0,0), 200px 0 rgba(0,0,0,0), 130px 0 currentColor, 120px 0 currentColor; }
+  87% { box-shadow: 200px 0 rgba(0,0,0,0), 200px 0 rgba(0,0,0,0), 200px 0 rgba(0,0,0,0), 130px 0 currentColor; }
+  100% { box-shadow: 200px 0 rgba(0,0,0,0), 200px 0 rgba(0,0,0,0), 200px 0 rgba(0,0,0,0), 200px 0 rgba(0,0,0,0); }
+}

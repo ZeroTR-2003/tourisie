@@ -1,18 +1,20 @@
 "use client";
 import React, { Suspense, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Html, OrbitControls, useGLTF, useProgress } from "@react-three/drei";
-import { Object3D } from "three";
+import { Html, OrbitControls, useGLTF, useProgress, Text } from "@react-three/drei";
+import { Object3D, Vector3 } from "three";
 import clsx from "clsx";
 
 export type ViewerPreset = "front" | "side" | "top";
+export type Annotation = { label: string; description: string; position: [number, number, number] };
 
 function Loader() {
   const { progress } = useProgress();
   return (
     <Html center>
-      <div className="px-3 py-1 rounded-full bg-black/70 text-white text-xs">
-        Loading {Math.round(progress)}%
+      <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-white/90 text-brand-900 ring-1 ring-black/5 shadow-lg">
+        <span className="inline-block w-3 h-3 rounded-full bg-accent animate-pulse" />
+        <span className="text-xs font-medium">Loading {Math.round(progress)}%</span>
       </div>
     </Html>
   );
@@ -33,6 +35,34 @@ function FallbackPrimitive() {
   );
 }
 
+function Annotation3D({ label, description, position }: Annotation) {
+  const [hovered, setHovered] = useState(false);
+  
+  return (
+    <group position={position}>
+      <Text
+        fontSize={0.08}
+        color={hovered ? "#F59E0B" : "#FFFFFF"}
+        anchorX="center"
+        anchorY="middle"
+        outlineWidth={0.005}
+        outlineColor="#000000"
+        onPointerOver={() => setHovered(true)}
+        onPointerOut={() => setHovered(false)}
+      >
+        {label}
+      </Text>
+      {hovered && (
+        <Html distanceFactor={10}>
+          <div className="px-3 py-2 rounded-lg bg-black/90 text-white text-xs max-w-[200px] shadow-xl">
+            {description}
+          </div>
+        </Html>
+      )}
+    </group>
+  );
+}
+
 class ErrorBoundary extends React.Component<{ children: React.ReactNode; onError?: () => void }, { hasError: boolean }> {
   constructor(props: { children: React.ReactNode; onError?: () => void }) {
     super(props);
@@ -50,13 +80,29 @@ class ErrorBoundary extends React.Component<{ children: React.ReactNode; onError
   }
 }
 
-function CameraTweener({ target }: { target: [number, number, number] }) {
+function CameraTweener({ target, duration = 800 }: { target: [number, number, number]; duration?: number }) {
   const { camera } = useThree();
-  const desired = useMemo(() => ({ x: target[0], y: target[1], z: target[2] }), [target]);
+  const start = useRef(new Vector3());
+  const end = useMemo(() => new Vector3(target[0], target[1], target[2]), [target]);
+  const startTime = useRef<number | null>(null);
+  const active = useRef(false);
+
+  React.useEffect(() => {
+    // Begin a short tween to the new preset
+    start.current.copy(camera.position);
+    startTime.current = performance.now();
+    active.current = true;
+  }, [end.x, end.y, end.z]);
+
   useFrame(() => {
-    camera.position.x += (desired.x - camera.position.x) * 0.08;
-    camera.position.y += (desired.y - camera.position.y) * 0.08;
-    camera.position.z += (desired.z - camera.position.z) * 0.08;
+    if (!active.current || startTime.current == null) return;
+    const t = Math.min(1, (performance.now() - startTime.current) / duration);
+    // cubic ease-out
+    const e = 1 - Math.pow(1 - t, 3);
+    camera.position.lerpVectors(start.current, end, e);
+    if (t >= 1) {
+      active.current = false;
+    }
     camera.updateProjectionMatrix();
   });
   return null;
@@ -64,23 +110,33 @@ function CameraTweener({ target }: { target: [number, number, number] }) {
 
 export default function GLBViewer({
   src,
-  autorotate = true,
+  autorotate = false,
   initialPreset = "front",
+  title,
+  description,
+  cameraPresets,
+  annotations,
 }: {
   src: string;
   autorotate?: boolean;
   initialPreset?: ViewerPreset;
+  title?: string;
+  description?: string;
+  cameraPresets?: Record<ViewerPreset, [number, number, number]>;
+  annotations?: Annotation[];
 }) {
   const [preset, setPreset] = useState<ViewerPreset>(initialPreset);
   const [failed, setFailed] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   
-  const presets: Record<ViewerPreset, [number, number, number]> = {
-    front: [2.2, 1.2, 2.2],
-    side: [-2.0, 1.2, 2.2],
-    top: [0.0, 4.0, 0.0],
+  const defaultPresets: Record<ViewerPreset, [number, number, number]> = {
+    front: [0.6, 0.4, 0.6],
+    side: [-0.55, 0.4, 0.6],
+    top: [0.0, 1.2, 0.0],
   };
+  
+  const presets = cameraPresets || defaultPresets;
 
   const toggleFullscreen = () => {
     if (!containerRef.current) return;
@@ -101,17 +157,30 @@ export default function GLBViewer({
   return (
     <div 
       ref={containerRef}
-      className="relative w-full h-[80vh] sm:h-[85vh] lg:h-[90vh] min-h-[600px] rounded-2xl overflow-hidden bg-gradient-to-br from-slate-100/80 to-slate-200/60 dark:from-slate-900/80 dark:to-slate-800/60 ring-2 ring-black/10 dark:ring-white/10 shadow-2xl"
+      className="relative w-full h-[90vh] sm:h-[92vh] lg:h-[94vh] min-h-[640px] rounded-2xl overflow-hidden bg-gradient-to-br from-slate-900 to-slate-800 ring-2 ring-white/10 shadow-2xl"
     >
-      <Canvas shadows camera={{ position: presets[preset], fov: 45 }}>
-        <ambientLight intensity={0.8} />
-        <directionalLight position={[10, 10, 5]} intensity={1} castShadow />
+      <Canvas shadows camera={{ position: presets[preset], fov: 65 }}>
+        <color attach="background" args={["#1e293b"]} />
+        <ambientLight intensity={1.2} />
+        <directionalLight position={[10, 10, 5]} intensity={1.5} castShadow />
+        <directionalLight position={[-10, 5, -5]} intensity={0.5} />
         <Suspense fallback={<Loader />}>
           <ErrorBoundary onError={() => setFailed(true)}>
             {!failed ? <Model src={src} /> : <FallbackPrimitive />}
           </ErrorBoundary>
         </Suspense>
-        <OrbitControls enablePan={false} enableDamping dampingFactor={0.08} autoRotate={autorotate} autoRotateSpeed={0.4} />
+        {annotations?.map((ann, idx) => (
+          <Annotation3D key={idx} {...ann} />
+        ))}
+        <OrbitControls 
+          enablePan={true} 
+          enableDamping 
+          dampingFactor={0.08} 
+          autoRotate={autorotate} 
+          autoRotateSpeed={0.4}
+          minDistance={0.3}
+          maxDistance={10}
+        />
         <CameraTweener target={presets[preset]} />
       </Canvas>
 
@@ -154,10 +223,28 @@ export default function GLBViewer({
         </button>
       </div>
 
+      {/* Caption */}
+      {(title || description) && (
+        <div className="absolute top-4 left-1/2 transform -translate-x-1/2 max-w-2xl w-full px-4">
+          <div className="backdrop-blur-md bg-white/95 dark:bg-slate-800/95 rounded-2xl shadow-2xl ring-1 ring-black/10 dark:ring-white/10 p-4 sm:p-5">
+            {title && (
+              <h3 className="text-lg sm:text-xl font-bold text-brand-900 dark:text-white mb-1">
+                {title}
+              </h3>
+            )}
+            {description && (
+              <p className="text-sm text-muted-700 dark:text-slate-300 leading-relaxed">
+                {description}
+              </p>
+            )}
+          </div>
+        </div>
+      )}
+      
       {/* Info label */}
-      <div className="absolute top-4 left-4">
-        <div className="px-3 py-1.5 rounded-full backdrop-blur-md bg-white/90 dark:bg-slate-800/90 text-xs font-medium text-brand-900 dark:text-white shadow-md">
-          🖱️ Drag to rotate • 🔍 Scroll to zoom
+      <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2">
+        <div className="px-3 py-1.5 rounded-full backdrop-blur-md bg-white/90 text-xs font-medium text-slate-900 shadow-md">
+          🖱️ Drag to rotate • 🔍 Scroll to zoom • ✋ Right-click to pan
         </div>
       </div>
     </div>

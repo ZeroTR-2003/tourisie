@@ -1,35 +1,27 @@
 import type { Metadata } from "next";
-import { Work_Sans } from "next/font/google";
 import "./globals.css";
 import Layout from "@/components/Layout";
-import { ThemeProvider } from "@/contexts/ThemeContext";
-
-const workSans = Work_Sans({
-  variable: "--font-work-sans",
-  subsets: ["latin"],
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://example.com"),
   title: {
-    default: "Windhoek Virtual Tour",
+    default: "Discover Windhoek · Virtual Tour",
     template: "%s · Windhoek Virtual Tour",
   },
   description:
-    "Interactive 3D/360 tour of Windhoek landmarks – Christuskirche, Heroes' Acre, and Windhoek City Museum.",
+    "Explore Windhoek's iconic landmarks through immersive 3D models and 360° virtual tours. Experience Namibia's capital city like never before.",
   openGraph: {
-    title: "Windhoek Virtual Tour",
+    title: "Discover Windhoek · Virtual Tour",
     description:
-      "Interactive 3D/360 tour of Windhoek landmarks – Christuskirche, Heroes' Acre, and Windhoek City Museum.",
+      "Explore Windhoek's iconic landmarks through immersive 3D models and 360° virtual tours. Experience Namibia's capital city like never before.",
     type: "website",
     url: "/",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Windhoek Virtual Tour",
+    title: "Discover Windhoek · Virtual Tour",
     description:
-      "Interactive 3D/360 tour of Windhoek landmarks – Christuskirche, Heroes' Acre, and Windhoek City Museum.",
+      "Explore Windhoek's iconic landmarks through immersive 3D models and 360° virtual tours. Experience Namibia's capital city like never before.",
   },
 };
 
@@ -38,17 +30,15 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const themeInit = `(() => {try {const stored = localStorage.getItem('windhoek-theme'); const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches; const t = stored ?? (prefersDark ? 'dark' : 'light'); document.documentElement.classList.add(t); document.documentElement.setAttribute('data-theme', t); document.documentElement.style.colorScheme = t;} catch(_) {}})();`;
   return (
-    <html lang="en" suppressHydrationWarning className="light">
+    <html lang="en">
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeInit }} />
-        <meta name="color-scheme" content="light dark" />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Poiret+One&family=Sora:wght@100..800&display=swap" rel="stylesheet" />
       </head>
-      <body className={`${workSans.variable} antialiased bg-sand-50 text-brand-900 dark:bg-slate-950 dark:text-white transition-colors duration-300`}>
-        <ThemeProvider>
-          <Layout>{children}</Layout>
-        </ThemeProvider>
+      <body className="antialiased bg-sand-50 text-brand-900">
+        <Layout>{children}</Layout>
       </body>
     </html>
   );
